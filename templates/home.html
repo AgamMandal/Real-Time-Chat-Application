@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="auth-container">
+    <form method="POST" class="auth-box">
+        <h2 class="title">Welcome to Chatify</h2>
+
+        <!-- ROOM CODE -->
+        <div class="input-group">
+            <input 
+                type="text" 
+                name="code" 
+                placeholder="Enter Room Code"
+                value="{{ code }}"
+            >
+        </div>
+
+        <!-- JOIN BUTTON -->
+        <button type="submit" name="join" value="1" class="btn-primary">
+            Join Room
+        </button>
+
+        <!-- CREATE BUTTON -->
+        <button type="submit" name="create" value="1" class="btn-secondary">
+            Create Room
+        </button>
+
+        <!-- ERROR -->
+        {% if error %}
+        <p class="error-msg">{{ error }}</p>
+        {% endif %}
+    </form>
+</div>
+
+{% endblock %}

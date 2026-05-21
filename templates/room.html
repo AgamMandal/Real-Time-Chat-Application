@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h1 class="app-title">Chatify</h1>
+
+<!-- 👥 USER LIST -->
+<div class="user-list">
+    <h3>Online Users</h3>
+    <ul id="users"></ul>
+</div>
+
+<div class="message-box">
+    <h2>Room: {{code}}</h2>
+
+    <!-- 💬 MESSAGES -->
+    <div class="messages" id="messages"></div>
+
+    <!-- 📝 TYPING -->
+    <div id="typing" class="typing"></div>
+
+    <!-- ✍️ INPUT -->
+    <div class="inputs">
+        <input type="text" id="message" placeholder="Type message...">
+        <input type="text" id="receiver" placeholder="DM username">
+        <button onclick="sendMessage()">Send</button>
+        <button onclick="sendPrivateMessage()">DM</button>
+        <button id="record-btn">🎤</button>
+    </div>
+</div>
+
+<script>
+var socket = io();
+
+const messages = document.getElementById("messages");
+const userList = document.getElementById("users");
+const typingDiv = document.getElementById("typing");
+const messageInput = document.getElementById("message");
+
+// ✅ ADD MESSAGE (stable + styled)
+function createMessage(name, msg, time=null, isDM=false) {
+    const div = document.createElement("div");
+
+    const isMe = name === "{{ session.get('name') }}";
+    div.className = isMe ? "my-msg" : "other-msg";
+
+    div.innerHTML = `
+        <span><strong>${isDM ? "(DM) " : ""}${name}</strong>: ${msg}</span>
+        ${time ? `<span class="time">${time}</span>` : ""}
+    `;
+
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+}
+
+// 💬 GROUP MESSAGE
+socket.on("message", (data) => {
+    createMessage(data.name || data.user, data.message || data.msg, data.time);
+});
+
+// 🔐 DM
+socket.on("private_message", (data) => {
+    createMessage(data.sender, data.message, null, true);
+});
+
+// 🎤 VOICE
+socket.on("voice", (data) => {
+    const div = document.createElement("div");
+
+    const isMe = data.name === "{{ session.get('name') }}";
+    div.className = isMe ? "my-msg" : "other-msg";
+
+    const audio = document.createElement("audio");
+    audio.src = data.audio;
+    audio.controls = true;
+
+    div.innerHTML = `<strong>${data.name}</strong>: `;
+    div.appendChild(audio);
+
+    messages.appendChild(div);
+});
+
+// 👥 USER LIST
+socket.on("user_list", (data) => {
+    userList.innerHTML = "";
+
+    data.forEach(user => {
+        const li = document.createElement("li");
+        li.innerText = user;
+
+        li.onclick = () => {
+            document.getElementById("receiver").value = user;
+        };
+
+        userList.appendChild(li);
+    });
+});
+
+// ✍️ SEND TYPING
+messageInput.addEventListener("input", () => {
+    socket.emit("typing");
+});
+
+// ✍️ RECEIVE TYPING
+socket.on("typing", (data) => {
+    typingDiv.innerText = data.name + " is typing...";
+
+    setTimeout(() => {
+        typingDiv.innerText = "";
+    }, 1500);
+});
+
+// 🚀 SEND GROUP
+function sendMessage() {
+    const msg = messageInput.value;
+    if (msg === "") return;
+
+    socket.emit("message", { data: msg, msg: msg });
+    messageInput.value = "";
+}
+
+// 🔐 SEND DM
+function sendPrivateMessage() {
+    const msg = messageInput.value;
+    const receiver = document.getElementById("receiver").value;
+
+    if (!msg || !receiver) return;
+
+    socket.emit("private_message", {
+        message: msg,
+        to: receiver
+    });
+
+    messageInput.value = "";
+}
+
+// ⌨️ ENTER SEND
+messageInput.addEventListener("keypress", function(e) {
+    if (e.key === "Enter") {
+        e.preventDefault();
+        sendMessage();
+    }
+});
+
+// 🎤 VOICE (120 sec)
+let recorder, chunks = [], timer, seconds = 0;
+
+document.getElementById("record-btn").onclick = async () => {
+
+    if (!recorder || recorder.state === "inactive") {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recorder = new MediaRecorder(stream);
+
+        chunks = [];
+        seconds = 0;
+
+        recorder.ondataavailable = e => chunks.push(e.data);
+
+        recorder.onstop = () => {
+            clearInterval(timer);
+
+            const blob = new Blob(chunks, { type: "audio/webm" });
+            const reader = new FileReader();
+
+            reader.onloadend = () => {
+                socket.emit("voice", { audio: reader.result });
+            };
+
+            reader.readAsDataURL(blob);
+        };
+
+        recorder.start();
+        document.getElementById("record-btn").innerText = "⏹️";
+
+        timer = setInterval(() => {
+            seconds++;
+            if (seconds >= 120) {
+                recorder.stop();
+                document.getElementById("record-btn").innerText = "🎤";
+                alert("Max 120 seconds reached");
+            }
+        }, 1000);
+
+    } else {
+        recorder.stop();
+        document.getElementById("record-btn").innerText = "🎤";
+        clearInterval(timer);
+    }
+};
+</script>
+
+<!-- 🧠 LOAD OLD MESSAGES -->
+{% for msg in messages %}
+<script>
+    createMessage("{{msg.name or msg.sender}}", "{{msg.message}}", "{{msg.time if msg.time else ''}}");
+</script>
+{% endfor %}
+
+{% endblock %}

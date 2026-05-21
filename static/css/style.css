@@ -1,0 +1,260 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Animated gradient background */
+body {
+    height: 100vh;
+    background: linear-gradient(-45deg, #667eea, #764ba2, #6b73ff, #9d50bb);
+    background-size: 400% 400%;
+    animation: gradientBG 10s ease infinite;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    position: relative;
+}
+
+/* Gradient animation */
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Floating pattern */
+body::before {
+    content: "";
+    position: absolute;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.08) 10%, transparent 10%);
+    background-size: 60px 60px;
+    animation: moveBg 25s linear infinite;
+    top: -50%;
+    left: -50%;
+    z-index: 0;
+}
+
+@keyframes moveBg {
+    from { transform: translate(0, 0); }
+    to { transform: translate(60px, 60px); }
+}
+
+/* APP TITLE (Chatify) */
+.app-title {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 34px;
+    font-weight: bold;
+    color: white;
+    letter-spacing: 1px;
+    z-index: 2;
+}
+
+/* Keep UI above background */
+form, .message-box {
+    position: relative;
+    z-index: 1;
+}
+
+/* Form container */
+form {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 30px 40px;
+    border-radius: 12px;
+    width: 350px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    text-align: center;
+}
+
+/* Heading */
+form h3 {
+    margin-bottom: 20px;
+    color: #333;
+}
+
+/* Input groups */
+form div {
+    margin-bottom: 15px;
+    text-align: left;
+}
+
+/* Labels */
+label {
+    font-size: 14px;
+    color: #555;
+}
+
+/* Inputs */
+input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    outline: none;
+    transition: 0.3s;
+}
+
+input[type="text"]:focus {
+    border-color: #667eea;
+}
+
+/* Join section */
+.join {
+    display: flex;
+    gap: 10px;
+}
+
+/* Buttons */
+button {
+    padding: 10px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.3s;
+    font-weight: bold;
+}
+
+/* Join button */
+button[name="join"] {
+    background: #667eea;
+    color: white;
+}
+
+button[name="join"]:hover {
+    background: #5a67d8;
+}
+
+/* Create room button */
+button[name="create"] {
+    width: 100%;
+    background: #48bb78;
+    color: white;
+}
+
+button[name="create"]:hover {
+    background: #38a169;
+}
+
+/* Chat box */
+.message-box {
+    background: rgba(255, 255, 255, 0.95);
+    width: 400px;
+    height: 500px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    padding: 15px;
+    margin-top: 60px;
+}
+
+/* Messages area */
+.messages {
+    flex: 1;
+    overflow-y: auto;
+    margin-bottom: 10px;
+}
+
+/* Input area */
+.inputs {
+    display: flex;
+    gap: 10px;
+}
+
+.inputs input {
+    flex: 1;
+}
+
+.inputs button {
+    background: #667eea;
+    color: white;
+}
+
+.inputs button:hover {
+    background: #5a67d8;
+}
+/* User list */
+.user-list {
+    position: fixed;
+    left: 10px;
+    top: 20px;
+    background: white;
+    padding: 10px;
+    border-radius: 10px;
+    width: 150px;
+}
+
+.user-list ul {
+    list-style: none;
+}
+
+.user-list li {
+    cursor: pointer;
+    padding: 5px;
+}
+
+.user-list li:hover {
+    background: #eee;
+}
+
+/* Chat bubbles */
+.my-msg {
+    text-align: right;
+    background: #DCF8C6;
+    margin: 5px;
+    padding: 8px;
+    border-radius: 10px;
+}
+
+.other-msg {
+    text-align: left;
+    background: #fff;
+    margin: 5px;
+    padding: 8px;
+    border-radius: 10px;
+}
+.auth-container {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.auth-box {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    width: 300px;
+    text-align: center;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+}
+
+.btn-primary {
+    width: 100%;
+    padding: 10px;
+    background: #667eea;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+.switch-link {
+    margin-top: 10px;
+}
+
+.error-msg {
+    color: red;
+    margin-top: 10px;
+}

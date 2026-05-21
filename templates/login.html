@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="auth-container">
+    <form method="POST" class="auth-box">
+        <h2 class="title">Login to Chatify</h2>
+
+        <!-- USERNAME -->
+        <div class="input-group">
+            <input 
+                type="text" 
+                name="username" 
+                placeholder="Username" 
+                required
+            >
+        </div>
+
+        <!-- PASSWORD -->
+        <div class="input-group">
+            <input 
+                type="password" 
+                name="password" 
+                placeholder="Password" 
+                required
+            >
+        </div>
+
+        <!-- BUTTON -->
+        <button type="submit" class="btn-primary">Login</button>
+
+        <!-- SIGNUP LINK -->
+        <p class="switch-link">
+            Don't have an account?
+            <a href="{{ url_for('signup') }}">Signup</a>
+        </p>
+
+        <!-- ERROR -->
+        {% if error %}
+            <p class="error-msg">{{ error }}</p>
+        {% endif %}
+    </form>
+</div>
+
+{% endblock %}
